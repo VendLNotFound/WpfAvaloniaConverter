@@ -1,73 +1,99 @@
-# WpfAvaloniaConverter
-Local signing script for Mac: xattr -cr ~/Downloads/WpfAvaConverter.app
+# WpfAvaConverter
 
-
-# WPF ↔ Avalonia Konverter / Converter
-
-[🇭🇺 Magyar](#magyar) | [🇬🇧 English](#english)
+[Magyar](#magyar) | [English](#english)
 
 ---
 
-<a name="magyar"></a>
-## 🇭🇺 Magyar
+## Magyar
 
-Egy C# (.NET) alapú, grafikus felülettel rendelkező, kétirányú fordítóprogram **WPF (Visual Studio / Windows)** és **Avalonia UI (macOS / cross-platform)** projektek között. Elsősorban iskolai szoftverfejlesztési feladatokhoz készült, hogy a macOS-en Avaloniában megírt projektek később könnyen átfordíthatók legyenek Visual Studiós WPF verzióra, és fordítva.
+Asztali segédprogram WPF XAML kódok gyors és automatikus Avalonia UI (AXAML) formátumra történő konvertálásához. Önálló (*self-contained*) csomagként érhető el, így a futtatásához egyik rendszeren sem szükséges külön .NET futtatókörnyezet telepítése.
 
 ### Főbb funkciók
-* **Kétirányú konverzió:** `WPF → Avalonia` és `Avalonia → WPF` irányok támogatása.
-* **XAML / AXAML feldolgozás:** XML-fa alapú (`System.Xml.Linq`) névtér-, kiterjesztés- és attribútumcsere (pl. `Visibility` ↔ `IsVisible`, `ToolTip` ↔ `ToolTip.Tip`, `Grid` definíciók kibontása).
-* **Code-behind (`.cs`) átalakítás:** A `using` névterek és a gyakori API-eltérések (`Visibility.Hidden`, `MessageBox.Show`, `Dispatcher`, egér/pointer események) automatikus kezelése vagy megjelölése.
-* **Automatikus figyelmeztető megjegyzések:** A nem 1:1-ben fordítható vagy Avaloniában korlátozottan befolyásolható elemeknél (pl. `Visibility="Hidden"`, `ResizeMode`, `WindowStyle`, `Triggers`) a program közvetlenül a generált fájlokba szúr be `[WPFAVA-FIGYELEM]` kommenteket.
-* **Projektváz generálás:** Automatikusan létrehozza a célplatform `.csproj` fájlját (megtartva a nem-UI NuGet csomagokat), valamint az indítási fájlokat (`App.axaml` + `Program.cs` vagy `App.xaml`).
-* **Grafikus felület (Avalonia):** Egyszerű mappaválasztás, élő naplózás és szűrés csak a figyelmeztetésekre/hibákra.
 
-### Projektfelépítés
-* `WpfAvaConverter.Core` — Platformfüggetlen .NET osztálykönyvtár, amely a teljes fordítómotort tartalmazza (`XamlConverter`, `CodeBehindConverter`, `ProjectScaffoldConverter`, `ConversionOrchestrator`).
-* `WpfAvaConverter.Avalonia` — A macOS-en (és más rendszereken) futtatható grafikus asztali alkalmazás.
+- **WPF XAML → Avalonia AXAML konvertálás:** A beillesztett vagy megnyitott WPF felületleíró kód azonnali átalakítása Avalonia kompatibilis XAML formátumra.
+- **Névterek és fejlécek frissítése:** A WPF-specifikus `xmlns` definíciók automatikus cseréje az Avalonia UI szabványos névtereire.
+- **Vezérlők és tulajdonságok megfeleltetése:** A gyakori WPF elemek, elrendezések, események és attribútumok átírása az Avalonia megfelelőire.
+- **Stílusok és adatkötések kezelése:** A `StaticResource`, `DynamicResource` és `Binding` kifejezések igazítása az Avalonia szintaxisához.
+- **Natív, keresztplatformos működés:** Ugyanaz a gyors, telepítést nem igénylő felület érhető el macOS-en és Windowson is.
 
-### Követelmények és futtatás
-* [.NET 8 SDK](https://dotnet.microsoft.com/download) (vagy újabb)
+### Letöltés
+
+A legfrissebb verziók a jobb oldali **Releases** menüpontból tölthetők le:
+
+- **macOS (Apple Silicon):** `WpfAvaConverter-Mac.zip`
+- **Windows (64-bit):** `WpfAvaConverter-Win64.zip`
+
+### Telepítés és indítás
+
+#### macOS
+
+1. Csomagold ki a letöltött `WpfAvaConverter-Mac.zip` fájlt, és húzd át a `WpfAvaConverter.app` alkalmazást az **Alkalmazások** (*Applications*) mappába.
+2. Mivel az alkalmazás nem fizetős Apple fejlesztői tanúsítvánnyal van aláírva, a macOS az első indításkor karanténba helyezi. A feloldáshoz és indításhoz másold be az alábbi szkriptet a **Terminálba**, majd nyomj **Entert**:
 
 ```bash
-# Projekt fordítása
-dotnet build
+#!/bin/bash
+APP_PATH="/Applications/WpfAvaConverter.app"
 
-# Grafikus alkalmazás indítása
-dotnet run --project WpfAvaConverter.Avalonia
+if [ ! -d "$APP_PATH" ]; then
+  APP_PATH="$HOME/Downloads/WpfAvaConverter.app"
+fi
+
+xattr -cr "$APP_PATH"
+chmod +x "$APP_PATH/Contents/MacOS/WpfAvaConverter.Avalonia"
+open "$APP_PATH"
 ```
 
-### Korlátok
-A fordító az iskolai projektekben leggyakrabban használt alapkontrollokra és elrendezésekre (`Grid`, `StackPanel`, `Button`, `TextBox`, `TextBlock`, `ListBox`, `ComboBox`, alap események és adatkötések) van optimalizálva. Összetettebb WPF-specifikus elemek (pl. egyedi `ControlTemplate`, animációk, `Triggers`, `DependencyProperty`) kézi utómunkát igényelhetnek — ezeket a generált `[WPFAVA-FIGYELEM]` megjegyzésekre keresve gyorsan megtalálhatod.
+*(A szkript automatikusan megtalálja az alkalmazást akkor is, ha az **Alkalmazások** mappába húztad, és akkor is, ha a **Letöltések** mappában hagytad, eltávolítja a letöltési zárolást, majd elindítja a programot.)*
+
+#### Windows
+
+1. Csomagold ki a letöltött `WpfAvaConverter-Win64.zip` fájlt egy tetszőleges mappába, és indítsd el a `WpfAvaConverter.exe` fájlt.
+2. Ha a Windows SmartScreen figyelmeztető ablaka megjelenik, kattints a **További információ** (*More info*), majd a **Futtatás mindenképp** (*Run anyway*) gombra.
 
 ---
 
-<a name="english"></a>
-## 🇬🇧 English
+## English
 
-A C# (.NET) desktop application for bidirectional conversion between **WPF (Visual Studio / Windows)** and **Avalonia UI (macOS / cross-platform)** projects. Primarily designed for school and learning projects, allowing macOS developers to work in Avalonia and convert their projects back to Visual Studio-compatible WPF solutions (and vice versa).
+A lightweight desktop utility for quickly converting WPF XAML code into Avalonia UI (AXAML) format. Distributed as a self-contained package, so no separate .NET runtime installation is required on either platform.
 
 ### Key Features
-* **Bidirectional Conversion:** Supports both `WPF → Avalonia` and `Avalonia → WPF`.
-* **XAML / AXAML Processing:** XML-tree based (`System.Xml.Linq`) namespace, file extension, and attribute conversion (e.g., `Visibility` ↔ `IsVisible`, `ToolTip` ↔ `ToolTip.Tip`, expanding Avalonia `Grid` shorthand definitions).
-* **Code-Behind (`.cs`) Mapping:** Converts `using` directives and flags or maps common API differences (`Visibility.Hidden`, `MessageBox.Show`, `Dispatcher`, mouse/pointer events).
-* **Inline Warning Comments:** For features that cannot be mapped 1:1 or behave differently in Avalonia (e.g., `Visibility="Hidden"`, `ResizeMode`, `WindowStyle`, `Triggers`), the converter inserts `[WPFAVA-FIGYELEM]` comments directly into the generated `.axaml` and `.cs` files.
-* **Project Scaffolding:** Automatically generates the target `.csproj` file (preserving non-UI NuGet packages) along with platform startup files (`App.axaml` + `Program.cs` or `App.xaml`).
-* **Desktop GUI (Avalonia):** Folder pickers, live conversion log, and a filter toggle for warnings and errors.
 
-### Solution Structure
-* `WpfAvaConverter.Core` — UI-agnostic .NET class library containing the conversion engine (`XamlConverter`, `CodeBehindConverter`, `ProjectScaffoldConverter`, `ConversionOrchestrator`).
-* `WpfAvaConverter.Avalonia` — Cross-platform Avalonia desktop frontend.
+- **WPF XAML → Avalonia AXAML Conversion:** Instantly transforms pasted or loaded WPF markup into Avalonia-compatible XAML.
+- **Namespace & Header Updates:** Automatically replaces WPF-specific `xmlns` declarations with standard Avalonia UI namespaces.
+- **Control & Property Mapping:** Converts common WPF controls, layouts, events, and attributes to their Avalonia equivalents.
+- **Styles & Data Bindings:** Adjusts `StaticResource`, `DynamicResource`, and `Binding` expressions to match Avalonia syntax.
+- **Cross-Platform & Self-Contained:** Runs natively on both macOS and Windows with zero external dependencies.
 
-### Prerequisites & Running
-* [.NET 8 SDK](https://dotnet.microsoft.com/download) (or newer)
+### Download
+
+Download the latest release from the **Releases** section on the right side of this page:
+
+- **macOS (Apple Silicon):** `WpfAvaConverter-Mac.zip`
+- **Windows (64-bit):** `WpfAvaConverter-Win64.zip`
+
+### Installation & First Launch
+
+#### macOS
+
+1. Extract `WpfAvaConverter-Mac.zip` and drag `WpfAvaConverter.app` into your **Applications** folder.
+2. Since the app is locally signed without a paid Apple Developer certificate, macOS Gatekeeper will quarantine it on first launch. Paste the following script into **Terminal** and press **Enter** to unblock and launch the app:
 
 ```bash
-# Build the solution
-dotnet build
+#!/bin/bash
+APP_PATH="/Applications/WpfAvaConverter.app"
 
-# Run the Avalonia GUI
-dotnet run --project WpfAvaConverter.Avalonia
+if [ ! -d "$APP_PATH" ]; then
+  APP_PATH="$HOME/Downloads/WpfAvaConverter.app"
+fi
+
+xattr -cr "$APP_PATH"
+chmod +x "$APP_PATH/Contents/MacOS/WpfAvaConverter.Avalonia"
+open "$APP_PATH"
 ```
 
-### Scope & Limitations
-This tool targets the core controls and layouts commonly used in school assignments (`Grid`, `StackPanel`, `Button`, `TextBox`, `TextBlock`, `ListBox`, `ComboBox`, basic events, and data bindings). Advanced WPF features (such as custom `ControlTemplate`s, animations, `Triggers`, or `DependencyProperty` definitions) may require manual adjustments—search for `[WPFAVA-FIGYELEM]` in the output project to locate them quickly.
+*(The script automatically locates the app in either **Applications** or **Downloads**, removes the quarantine flag, and launches it.)*
+
+#### Windows
+
+1. Extract `WpfAvaConverter-Win64.zip` to any folder and run `WpfAvaConverter.exe`.
+2. If Windows SmartScreen displays a warning, click **More info**, then click **Run anyway**.
